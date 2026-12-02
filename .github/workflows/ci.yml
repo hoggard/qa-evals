@@ -1,0 +1,35 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Установить uv
+        uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+          python-version: "3.12"
+
+      - name: Зависимости
+        run: uv sync --frozen
+
+      - name: Линт
+        run: uv run ruff check .
+
+      - name: Тесты
+        run: uv run pytest
+
+      - name: Дымовой прогон eval
+        run: uv run qa-evals run --dataset datasets/seed/cases.jsonl --provider fake --repeat 1 --out reports/ci.md
+
+      - name: Сохранить отчёт
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report
+          path: reports/ci.md

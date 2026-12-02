@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
+.DS_Store
+
+# результаты прогонов: коммитим только примеры
+reports/*
+!reports/.gitkeep
+!reports/example-*.md
