@@ -5,6 +5,8 @@ from qa_evals.providers.openai_compat import OpenAICompatProvider
 
 __all__ = ["Completion", "Provider", "FakeProvider", "OpenAICompatProvider", "build_provider"]
 
+REMOTE_KINDS = {"openai", "ollama"}
+
 
 def build_provider(
     kind: str,
@@ -14,8 +16,13 @@ def build_provider(
 ) -> Provider:
     if kind == "fake":
         return FakeProvider()
-    if kind == "openai":
+    if kind in REMOTE_KINDS:
         if settings is None:
-            raise ValueError("для провайдера openai нужны настройки")
-        return OpenAICompatProvider(settings=settings, model=model, base_url=base_url)
+            raise ValueError(f"для провайдера {kind} нужны настройки")
+        resolved = model or settings.model
+        if not resolved:
+            raise ValueError(
+                "не задана модель: укажите OLLAMA_MODEL в .env или передайте --model"
+            )
+        return OpenAICompatProvider(settings=settings, model=resolved, base_url=base_url)
     raise ValueError(f"неизвестный провайдер: {kind}")

@@ -32,7 +32,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
         print(f"ОШИБКА: {exc}", file=sys.stderr)
         return 1
 
-    settings = load_settings()
+    settings = load_settings(args.provider)
     provider = build_provider(
         args.provider, settings=settings, model=args.model, base_url=args.base_url
     )
@@ -80,7 +80,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     run = sub.add_parser("run", help="прогнать кейсы и собрать отчёт")
     run.add_argument("--dataset", default="datasets/seed/cases.jsonl")
-    run.add_argument("--provider", choices=["fake", "openai"], default="fake")
+    run.add_argument("--provider", choices=["fake", "openai", "ollama"], default="fake")
     run.add_argument("--model", default=None)
     run.add_argument("--base-url", default=None)
     run.add_argument(

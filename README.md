@@ -23,11 +23,17 @@ copy .env.example .env      # вписать ключ
 uv run qa-evals run --dataset datasets/seed/cases.jsonl --provider openai --repeat 3
 ```
 
-Локальная модель без ключей:
+Локальная модель через Ollama (ключ не нужен):
 
 ```powershell
-uv run qa-evals run --provider openai --base-url http://localhost:11434/v1 --model qwen2.5:7b
+ollama pull qwen3.5:4b
+uv run qa-evals run --dataset datasets/seed/cases.jsonl --provider ollama --repeat 1
 ```
+
+`OLLAMA_BASE_URL` — это `http://localhost:11434/v1`, суффикс `/v1` обязателен: Ollama
+отдаёт OpenAI-совместимый эндпоинт. На CPU модель считает медленно, поэтому в `.env`
+по умолчанию стоит `OLLAMA_REASONING_EFFORT=none` — без него 4B-модель может
+«думать» несколько минут над одним вопросом.
 
 ## Структура
 
