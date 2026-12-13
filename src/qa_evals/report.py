@@ -15,6 +15,8 @@ def to_json(run: RunResult) -> str:
         "results": [
             {
                 "case_id": result.case_id,
+                "tags": result.tags,
+                "expected": result.expected,
                 "passed_all": result.passed_all,
                 "attempts": [asdict(attempt) for attempt in result.attempts],
             }
@@ -31,6 +33,21 @@ def _cell(text: str, limit: int = 70) -> str:
     return flat.replace("|", "\\|")
 
 
+def _warnings(run: RunResult) -> list[str]:
+    notes = []
+    if run.provider == "fake":
+        notes.append(
+            "Провайдер fake: ответы сгенерированы заглушкой, а не моделью. "
+            "Цифры проверяют работоспособность стенда, а не качество модели."
+        )
+    if not run.prompt_path:
+        notes.append(
+            "Промпт не передан: модель отвечала без инструкции и без контекста. "
+            "Для сравнения версий всегда указывайте --prompt."
+        )
+    return notes
+
+
 def to_markdown(run: RunResult, dataset: str = "") -> str:
     summary = run.summary()
     lines = [
@@ -42,9 +59,16 @@ def to_markdown(run: RunResult, dataset: str = "") -> str:
         f"| Датасет | {dataset or '—'} |",
         f"| Провайдер | {run.provider} |",
         f"| Модель | {run.model} |",
-        f"| Промпт | {run.prompt_path or '—'} |",
+        f"| Промпт | {run.prompt_path or '— (не передан)'} |",
         f"| Повторов на кейс (k) | {run.repeat} |",
         "",
+    ]
+
+    for note in _warnings(run):
+        lines.append(f"> **Внимание.** {note}")
+        lines.append("")
+
+    lines += [
         "## Сводка",
         "",
         "| Метрика | Значение |",
@@ -74,8 +98,7 @@ def to_markdown(run: RunResult, dataset: str = "") -> str:
             )
         lines += [
             "",
-            "Тип каждого провала размечается по `docs/error-taxonomy.md`, "
-            "затем заполняется `docs/report-template.md`.",
+            "Дальше: `qa-evals triage --report reports/run.json` и `docs/triage.md`.",
             "",
         ]
     else:

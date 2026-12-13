@@ -7,6 +7,7 @@ from qa_evals.dataset import DatasetError, load_cases
 from qa_evals.providers import build_provider
 from qa_evals.report import to_json, to_markdown
 from qa_evals.runner import run_cases
+from qa_evals.triage import load_report, render_triage, triage_cases
 
 
 def _cmd_validate(args: argparse.Namespace) -> int:
@@ -64,6 +65,25 @@ def _cmd_run(args: argparse.Namespace) -> int:
     print(f"pass@1: {summary['pass@1']:.2f}, pass^k: {summary['pass^k']:.2f}")
     print(f"p95: {summary['latency_p95_ms']:.2f} мс, провалов: {summary['failures']}")
     print(f"Отчёт: {out}")
+    if not args.prompt:
+        print("ПОДСКАЗКА: промпт не передан, модель отвечала без инструкции и контекста.")
+    return 0
+
+
+def _cmd_triage(args: argparse.Namespace) -> int:
+    path = Path(args.report)
+    if not path.exists():
+        print(f"ОШИБКА: отчёт не найден: {path}", file=sys.stderr)
+        return 1
+    report = load_report(path)
+    rows = triage_cases(report)
+    text = render_triage(report, rows)
+    print(text)
+    if args.out:
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding="utf-8")
+        print(f"\nСохранено: {out}")
     return 0
 
 
@@ -90,6 +110,11 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--out", default="reports/run.md")
     run.add_argument("--json", default="reports/run.json")
     run.set_defaults(func=_cmd_run)
+
+    triage = sub.add_parser("triage", help="разобрать отчёт: типы провалов и приоритеты")
+    triage.add_argument("--report", default="reports/run.json")
+    triage.add_argument("--out", default=None)
+    triage.set_defaults(func=_cmd_triage)
 
     return parser
 
