@@ -35,6 +35,7 @@ uv run qa-evals run --dataset datasets/seed/cases.jsonl --provider ollama --repe
 по умолчанию стоит `OLLAMA_REASONING_EFFORT=none` — без него 4B-модель может
 «думать» несколько минут над одним вопросом.
 
+Методика составления датасета — в `docs/dataset-methodology.md`.
 Порядок разбора отчёта — в `docs/triage.md`.
 
 ## Структура
@@ -54,6 +55,7 @@ reports/      результаты прогонов (в git только при�
 |---|---|
 | `qa-evals validate --dataset PATH` | проверяет датасет: схему, дубли, обязательные поля |
 | `qa-evals run ...` | прогоняет кейсы, пишет `.md` и `.json` отчёт |
+| `qa-evals coverage --dataset PATH` | покрытие датасета: теги, дубли, перекосы |
 | `qa-evals triage --report reports/run.json` | разбор провалов: типы и приоритеты |
 | `uv run ruff check .` | линт |
 | `uv run pytest` | тесты |

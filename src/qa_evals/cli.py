@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 
 from qa_evals.config import load_settings
+from qa_evals.coverage import compute_coverage, render_coverage
 from qa_evals.dataset import DatasetError, load_cases
 from qa_evals.providers import build_provider
 from qa_evals.report import to_json, to_markdown
@@ -87,6 +88,22 @@ def _cmd_triage(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_coverage(args: argparse.Namespace) -> int:
+    try:
+        cases = load_cases(args.dataset)
+    except DatasetError as exc:
+        print(f"ОШИБКА: {exc}", file=sys.stderr)
+        return 1
+    text = render_coverage(compute_coverage(cases))
+    print(text)
+    if args.out:
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding="utf-8")
+        print(f"Сохранено: {out}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="qa-evals",
@@ -115,6 +132,12 @@ def build_parser() -> argparse.ArgumentParser:
     triage.add_argument("--report", default="reports/run.json")
     triage.add_argument("--out", default=None)
     triage.set_defaults(func=_cmd_triage)
+
+
+    coverage = sub.add_parser("coverage", help="покрытие датасета: теги, дубли, перекосы")
+    coverage.add_argument("--dataset", default="datasets/seed/cases.jsonl")
+    coverage.add_argument("--out", default=None)
+    coverage.set_defaults(func=_cmd_coverage)
 
     return parser
 
